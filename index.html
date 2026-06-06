@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeTracker — Daily Life Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <nav class="topbar" aria-label="Main navigation">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>LifeTracker</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost-button" id="exportBtn" type="button">Export JSON</button>
+          <label class="ghost-button import-label" for="importFile">Import</label>
+          <input id="importFile" type="file" accept="application/json" hidden />
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div>
+          <p class="eyebrow">Your everyday memory vault</p>
+          <h1>Capture tiny moments, big wins, and everything in between.</h1>
+          <p class="hero-copy">
+            Upload your daily life blog, add photos, track habits and moods, then search your past whenever you want to remember what you did.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-button" href="#entryForm">Write today</a>
+            <a class="secondary-button" href="#timeline">View timeline</a>
+          </div>
+        </div>
+        <aside class="today-card" aria-label="Today's summary">
+          <span class="date-pill" id="todayDate"></span>
+          <h2>Today's Life Snapshot</h2>
+          <div class="quick-stats">
+            <div><strong id="totalEntries">0</strong><span>entries</span></div>
+            <div><strong id="currentStreak">0</strong><span>day streak</span></div>
+            <div><strong id="photoCount">0</strong><span>photos</span></div>
+          </div>
+        </aside>
+      </section>
+    </header>
+
+    <main>
+      <section class="panel composer" aria-labelledby="composerTitle">
+        <div class="section-heading">
+          <p class="eyebrow">Daily upload</p>
+          <h2 id="composerTitle">Add a life log</h2>
+          <p>Record even the smallest details: meals, calls, tasks, thoughts, travel, health, study, work, or random memories.</p>
+        </div>
+
+        <form id="entryForm" class="entry-form">
+          <div class="form-row two-columns">
+            <label>Title
+              <input id="entryTitle" name="title" type="text" placeholder="e.g. Morning walk and project progress" required />
+            </label>
+            <label>Date
+              <input id="entryDate" name="date" type="date" required />
+            </label>
+          </div>
+
+          <label>What happened today?
+            <textarea id="entryBody" name="body" rows="7" placeholder="Write your all-day blog here..." required></textarea>
+          </label>
+
+          <div class="form-row three-columns">
+            <label>Mood
+              <select id="entryMood" name="mood">
+                <option>😊 Happy</option>
+                <option>😌 Calm</option>
+                <option>🔥 Productive</option>
+                <option>😐 Normal</option>
+                <option>😔 Low</option>
+                <option>😴 Tired</option>
+              </select>
+            </label>
+            <label>Category
+              <select id="entryCategory" name="category"></select>
+            </label>
+            <label>Tags
+              <input id="entryTags" name="tags" type="text" placeholder="family, gym, college" />
+            </label>
+          </div>
+
+          <div class="form-row two-columns">
+            <label>Small wins
+              <input id="entryWins" name="wins" type="text" placeholder="Finished a chapter, cooked dinner..." />
+            </label>
+            <label>Habits done
+              <input id="entryHabits" name="habits" type="text" placeholder="water, reading, exercise" />
+            </label>
+          </div>
+
+          <label class="upload-box" for="entryPhotos">
+            <input id="entryPhotos" name="photos" type="file" accept="image/*" multiple />
+            <span>📷 Upload photos from the day</span>
+            <small>Images stay in this browser using local storage.</small>
+          </label>
+          <div class="photo-preview" id="photoPreview" aria-live="polite"></div>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Save life log</button>
+            <button class="secondary-button" id="resetForm" type="reset">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dashboard-grid">
+        <aside class="panel customize-panel" aria-labelledby="customizeTitle">
+          <div class="section-heading compact">
+            <p class="eyebrow">Customize</p>
+            <h2 id="customizeTitle">Make it yours</h2>
+          </div>
+          <form id="settingsForm" class="settings-form">
+            <label>Tracker name
+              <input id="trackerName" type="text" placeholder="My Life Book" />
+            </label>
+            <label>Theme color
+              <input id="themeColor" type="color" value="#7c3aed" />
+            </label>
+            <label>Categories (comma separated)
+              <textarea id="categoryList" rows="3" placeholder="Work, Health, Family, Travel"></textarea>
+            </label>
+            <button class="secondary-button" type="submit">Apply custom look</button>
+          </form>
+        </aside>
+
+        <section class="panel insights" aria-labelledby="insightsTitle">
+          <div class="section-heading compact">
+            <p class="eyebrow">Future you</p>
+            <h2 id="insightsTitle">Memory insights</h2>
+          </div>
+          <div class="insight-list" id="insightList"></div>
+        </section>
+      </section>
+
+      <section class="panel timeline-panel" id="timeline" aria-labelledby="timelineTitle">
+        <div class="timeline-header">
+          <div class="section-heading compact">
+            <p class="eyebrow">Your history</p>
+            <h2 id="timelineTitle">Life timeline</h2>
+          </div>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="Search memories, tags, habits..." aria-label="Search entries" />
+            <select id="filterCategory" aria-label="Filter by category">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+        </div>
+        <div class="timeline" id="timelineEntries"></div>
+        <div class="empty-state" id="emptyState">
+          <span>📝</span>
+          <h3>No life logs yet</h3>
+          <p>Write your first daily entry above. Your memories will appear here.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="entryTemplate">
+    <article class="entry-card">
+      <div class="entry-date-block">
+        <strong></strong>
+        <span></span>
+      </div>
+      <div class="entry-content">
+        <div class="entry-meta">
+          <span class="chip mood"></span>
+          <span class="chip category"></span>
+        </div>
+        <h3></h3>
+        <p class="entry-body"></p>
+        <dl class="entry-details">
+          <div><dt>Small wins</dt><dd class="wins"></dd></div>
+          <div><dt>Habits</dt><dd class="habits"></dd></div>
+          <div><dt>Tags</dt><dd class="tags"></dd></div>
+        </dl>
+        <div class="entry-photos"></div>
+      </div>
+      <button class="delete-button" type="button" aria-label="Delete entry">×</button>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
